@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Z1one: Your personal AI companion">
+    <title>Z1one: Your own AI friend</title>
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" />
+    <link href="/static/css/style.css" rel="stylesheet">
+    <script src="/static/js/socket.io.min.js"></script>
+    <script src="/static/js/face-api.min.js"></script>
+    <script src="/static/js/vision.js" defer></script>
+    <script src="/static/js/main.js" defer></script>
+</head>
+
+<body id="app-body">
+    <audio id="audio-player" style="display: none;"></audio>
+
+    <div class="camera-overlay" id="camera-overlay">
+        <video id="camera-preview" autoplay playsinline muted></video>
+    </div>
+
+    <header>
+        <nav class="glass-nav">
+            <div class="nav-left">
+                <button id="history-btn" aria-label="Chat History">
+                    <span class="material-symbols-outlined">history</span>
+                </button>
+                <button id="links-btn" aria-label="Saved Links">
+                    <span class="material-symbols-outlined">link</span>
+                </button>
+                <div class="custom-dropdown" id="thinking-mode-dropdown">
+                    <button class="dropdown-toggle" id="thinking-mode-btn" aria-label="Thinking Mode">
+                        <span class="material-symbols-outlined">psychology</span>
+                    </button>
+                    <div class="dropdown-menu hidden" id="thinking-mode-menu">
+                        <div class="dropdown-item selected" data-value="default">Default</div>
+                        <div class="dropdown-item" data-value="non-thinking">Non-Thinking</div>
+                        <div class="dropdown-item" data-value="thinking fast">Thinking Fast</div>
+                        <div class="dropdown-item" data-value="thinking">Thinking</div>
+                    </div>
+                </div>
+                <input type="hidden" id="thinking-mode-selector" value="default">
+            </div>
+
+            <h1 id="status-text">Z1ONE</h1>
+
+            <div class="nav-right">
+                <button id="camera-btn" aria-label="Toggle Camera">
+                    <span class="material-symbols-outlined">camera</span><span class="btn-text"></span>
+                </button>
+                <button id="minimize-app-btn" aria-label="Minimize App">
+                    <span class="material-symbols-outlined">remove</span>
+                </button>
+                <button id="exit-app-btn" aria-label="Exit App">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <div class="top-text-area">
+            <h2 id="ai-status">Waiting for you...</h2>
+            <p id="user-text" class="hidden">"..."</p>
+        </div>
+
+        <div id="record-btn" class="orb-container pill-container">
+            <div id="ai-orb-element" class="ai-orb pill-shape">
+                <span class="material-symbols-outlined orb-icon">mic</span>
+            </div>
+            <div id="orb-glow" class="orb-glow pill-glow"></div>
+        </div>
+
+        <div class="bottom-text-area">
+            <p id="ai-response-text" class="hidden">"..."</p>
+        </div>
+
+        <div class="chat-input-area">
+            <form id="chat-form">
+                <input type="text" id="chat-input" placeholder="Type your message..." autocomplete="off">
+                <button type="submit" id="chat-send-btn" aria-label="Send">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </form>
+        </div>
+
+        <div class="emotion-display">
+            Emotion detected: <span id="face-emotion-label" class="emotion-badge emotion-neutral">Neutral</span>
+        </div>
+    </main>
+
+    <div id="history-modal" class="modal-backdrop hidden">
+        <div class="modal-content glass-nav">
+            <div class="modal-header">
+                <h2>Chat History</h2>
+                <button id="clear-history-btn" aria-label="Clear History" title="Clear UI History"
+                    style="margin-left: auto; margin-right: 1rem;">
+                    <span class="material-symbols-outlined">delete</span>
+                </button>
+                <button id="close-history-btn" aria-label="Close History">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body" id="history-container">
+            </div>
+        </div>
+    </div>
+
+    <div id="links-modal" class="modal-backdrop hidden">
+        <div class="modal-content glass-nav">
+            <div class="modal-header">
+                <h2>Saved Links</h2>
+                <button id="close-links-btn" aria-label="Close Links">
+                    <span class="material-symbols-outlined">close</span>
+                </button>
+            </div>
+            <div class="modal-body" id="links-container">
+                <p class="empty-state">No saved links yet.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="mini-orb" class="mini-orb" aria-label="Z1one Actions">
+        <div class="mini-orb-core" id="mini-orb-core" title="Z1one Menu"></div>
+        <div class="mini-orb-menu" id="mini-orb-menu">
+            <button id="mini-orb-mic-btn" aria-label="Microphone" title="Hold to talk"><span
+                    class="material-symbols-outlined">mic</span></button>
+            <button id="mini-orb-chat-btn" aria-label="Chat" title="Chat Input"><span
+                    class="material-symbols-outlined">chat</span></button>
+            <button id="mini-orb-transcript-btn" aria-label="Transcript" title="Show Transcript"><span
+                    class="material-symbols-outlined">subtitles</span></button>
+            <button id="mini-orb-maximize-btn" aria-label="Maximize" title="Restore App"><span
+                    class="material-symbols-outlined">fullscreen</span></button>
+        </div>
+        <div class="mini-orb-transcript" id="mini-orb-transcript">
+            <button id="close-mini-transcript-btn" aria-label="Close Transcript"
+                style="position: absolute; top: 0.5rem; right: 0.5rem; background: none; border: none; color: var(--text-secondary); cursor: pointer;"><span
+                    class="material-symbols-outlined" style="font-size: 1rem;">close</span></button>
+            <div class="transcript-user"><span class="label">You:</span> <span id="mini-orb-user-text">...</span></div>
+            <div class="transcript-ai"><span class="label">Z1one:</span> <span id="mini-orb-ai-text">...</span></div>
+        </div>
+        <div class="mini-orb-chatbox" id="mini-orb-chatbox">
+            <button id="close-mini-chatbox-btn" aria-label="Close Chatbox"
+                style="position: absolute; top: -1rem; right: 0; background: var(--nav-bg); border: 1px solid var(--nav-border); border-radius: 50%; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: var(--text-secondary); cursor: pointer; z-index: 10;"><span
+                    class="material-symbols-outlined" style="font-size: 0.9rem;">close</span></button>
+            <form id="mini-orb-chat-form">
+                <input type="text" id="mini-orb-chat-input" placeholder="Type your message..." autocomplete="off">
+                <button type="submit" id="mini-orb-chat-send" aria-label="Send">
+                    <span class="material-symbols-outlined">send</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <p>
+            &copy; 2026 mmaster. All rights reserved.
+        </p>
+    </footer>
+</body>
+
+</html>
