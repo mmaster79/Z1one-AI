@@ -1,0 +1,5 @@
+Copyright (c) 2026 Darren Aldrich
+
+All Rights Reserved
+
+This project and its source code are provided for educational and portfolio purposes only (specifically for the CS50x Final Project). No one is allowed to use, copy, modify, merge, publish, distribute, sublicense, or sell copies of this software without explicit written permission from the author.
