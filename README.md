@@ -122,10 +122,20 @@ Auto-created on first run. Four tables:
 
 ---
 
-## How to Run
+## Download (Pre-packaged Windows App)
+
+> **No Python or installation required.** Just download, extract, and run.
+
+**[⬇️ Download Z1one for Windows (Google Drive)](https://drive.google.com/file/d/1Q4shKXsmKSFyxSIINu22LlVE97rnSmF5/view?usp=sharing)**
+
+This ZIP contains the fully packaged application including all AI models (Qwen3, Whisper, Piper TTS, wake-word detector). Just extract the folder and double-click `Z1one.exe`.
+
+---
+
+## How to Run (From Source)
 
 1. `pip install -r requirements.txt`
 2. `python -m spacy download en_core_web_sm`
 3. Install FFmpeg and make sure it's in your system PATH.
-4. Place model files in the `models/` directory.
+4. Download the AI models from the [Google Drive link above](https://drive.google.com/file/d/1Q4shKXsmKSFyxSIINu22LlVE97rnSmF5/view?usp=sharing) and extract the `models/` folder into the project directory.
 5. Run `python app.py` and open `http://localhost:5000` in your browser.
