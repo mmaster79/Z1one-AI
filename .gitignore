@@ -1,9 +1,7 @@
 .conda/
 dist/
 models/
-memory.db
-memory.db-shm
-memory.db-wal
+
 __pycache__/
 *.pyc
 .env
